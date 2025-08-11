@@ -1,0 +1,46 @@
+# Core Framework
+Flask==2.3.3
+Flask-WTF==1.1.1
+Werkzeug==2.3.7
+
+# AI/LLM Integration
+openai==1.3.0
+python-dotenv==1.0.0
+
+# Data Processing & Mathematical Framework
+pandas==2.1.1
+numpy==1.24.3
+scikit-learn==1.3.0
+scipy==1.11.1
+
+# Visualization & Dashboard
+plotly==5.17.0
+dash==2.14.1
+dash-bootstrap-components==1.5.0
+
+# Database & Storage
+SQLAlchemy==2.0.21
+Flask-SQLAlchemy==3.0.5
+
+# Security & Authentication
+Flask-Login==0.6.3
+Flask-Security-Too==5.2.0
+PyJWT==2.8.0
+
+# API & Web Services
+requests==2.31.0
+gunicorn==21.2.0
+
+# Testing & Development
+pytest==7.4.2
+pytest-cov==4.1.0
+black==23.9.1
+flake8==6.1.0
+
+# Utilities
+python-dateutil==2.8.2
+pytz==2023.3
+click==8.1.7
+itsdangerous==2.1.2
+Jinja2==3.1.2
+MarkupSafe==2.1.3

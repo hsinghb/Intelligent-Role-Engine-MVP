@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Role Engine MVP - Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #343a40;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: bold;
+        }
+        
+        .metric-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .analysis-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 2rem;
+        }
+        
+        .risk-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .risk-critical { background-color: var(--danger-color); color: white; }
+        .risk-high { background-color: var(--warning-color); color: white; }
+        .risk-medium { background-color: #ffc107; color: black; }
+        .risk-low { background-color: var(--success-color); color: white; }
+        
+        .chart-container {
+            height: 400px;
+            margin: 1rem 0;
+        }
+        
+        .recommendation-item {
+            background: #f8f9fa;
+            border-left: 4px solid var(--secondary-color);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .priority-high { border-left-color: var(--danger-color); }
+        .priority-medium { border-left-color: var(--warning-color); }
+        .priority-low { border-left-color: var(--success-color); }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain me-2"></i>
+                Intelligent Role Engine MVP
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#analysis">Analysis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#benchmarks">Benchmarks</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-shield-alt me-3"></i>
+                Intelligent Role Engine MVP
+            </h1>
+            <p class="lead mb-4">
+                Demonstrating AI-enhanced role analysis, mathematical validation frameworks, and dynamic role optimization
+            </p>
+            <p class="mb-4">
+                This MVP validates the theoretical framework from the research paper "Intelligent Role Engine: Revolutionizing Identity and Access Management (IAM)"
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Dashboard Overview -->
+        <section id="dashboard" class="mb-5">
+            <h2 class="mb-4">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                System Overview
+            </h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="metric-value" id="total-roles">-</div>
+                            <div class="metric-label">Total Roles</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="metric-value" id="total-users">-</div>
+                            <div class="metric-label">Total Users</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="metric-value" id="total-permissions">-</div>
+                            <div class="metric-label">Total Permissions</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card metric-card">
+                        <div class="card-body">
+                            <div class="metric-value" id="system-health">-</div>
+                            <div class="metric-label">System Health</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            Role Distribution
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" id="roleDistributionChart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Risk Overview
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" id="riskOverviewChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Role Analysis Section -->
+        <section id="analysis" class="mb-5">
+            <h2 class="mb-4">
+                <i class="fas fa-search me-2"></i>
+                Role Analysis
+            </h2>
+            
+            <div class="analysis-section">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Input Role Definition</h4>
+                        <div class="mb-3">
+                            <label for="roleName" class="form-label">Role Name</label>
+                            <input type="text" class="form-control" id="roleName" placeholder="Enter role name">
+                        </div>
+                        <div class="mb-3">
+                            <label for="rolePermissions" class="form-label">Permissions (one per line)</label>
+                            <textarea class="form-control" id="rolePermissions" rows="5" placeholder="read_users&#10;write_users&#10;delete_users&#10;admin_system"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="roleUsers" class="form-label">Users (one per line)</label>
+                            <textarea class="form-control" id="roleUsers" rows="3" placeholder="user1&#10;user2&#10;user3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="roleResources" class="form-label">Resources (one per line)</label>
+                            <textarea class="form-control" id="roleResources" rows="3" placeholder="database_users&#10;file_documents&#10;api_service"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="analyzeRole()">
+                            <i class="fas fa-play me-2"></i>
+                            Analyze Role
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h4>Quick Actions</h4>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary" onclick="generateSyntheticData()">
+                                <i class="fas fa-database me-2"></i>
+                                Generate Synthetic Data
+                            </button>
+                            <button class="btn btn-outline-success" onclick="runBenchmarks()">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Run Performance Benchmarks
+                            </button>
+                            <button class="btn btn-outline-info" onclick="validateMathematicalModels()">
+                                <i class="fas fa-calculator me-2"></i>
+                                Validate Mathematical Models
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5>Sample Role Definitions</h5>
+                            <div class="list-group">
+                                <button class="list-group-item list-group-item-action" onclick="loadSampleRole('admin')">
+                                    <strong>Admin Role</strong> - High-privilege system administrator
+                                </button>
+                                <button class="list-group-item list-group-item-action" onclick="loadSampleRole('user')">
+                                    <strong>User Role</strong> - Standard user with basic permissions
+                                </button>
+                                <button class="list-group-item list-group-item-action" onclick="loadSampleRole('analyst')">
+                                    <strong>Analyst Role</strong> - Data analyst with read access
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Loading Spinner -->
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Analyzing role... This may take a few moments.</p>
+                </div>
+                
+                <!-- Analysis Results -->
+                <div class="result-section" id="analysisResults">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Benchmarks Section -->
+        <section id="benchmarks" class="mb-5">
+            <h2 class="mb-4">
+                <i class="fas fa-chart-line me-2"></i>
+                Performance Benchmarks
+            </h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-rocket me-2"></i>
+                            Mathematical Engine Performance
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" id="mathEngineChart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-cogs me-2"></i>
+                            Role Mining Performance
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" id="miningEngineChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2024 Intelligent Role Engine MVP. Built to validate research on AI-enhanced IAM systems.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Global variables
+        let currentAnalysis = null;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            loadSampleRole('admin');
+        });
+        
+        function initializeDashboard() {
+            // Initialize charts
+            initializeRoleDistributionChart();
+            initializeRiskOverviewChart();
+            
+            // Check system health
+            checkSystemHealth();
+        }
+        
+        function initializeRoleDistributionChart() {
+            const data = [{
+                values: [30, 25, 20, 15, 10],
+                labels: ['Admin', 'User', 'Analyst', 'Manager', 'Support'],
+                type: 'pie',
+                marker: {
+                    colors: ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6']
+                }
+            }];
+            
+            const layout = {
+                title: 'Role Distribution',
+                height: 400,
+                showlegend: true
+            };
+            
+            Plotly.newPlot('roleDistributionChart', data, layout);
+        }
+        
+        function initializeRiskOverviewChart() {
+            const data = [{
+                x: ['Critical', 'High', 'Medium', 'Low'],
+                y: [5, 15, 30, 50],
+                type: 'bar',
+                marker: {
+                    color: ['#e74c3c', '#f39c12', '#f1c40f', '#2ecc71']
+                }
+            }];
+            
+            const layout = {
+                title: 'Risk Distribution',
+                height: 400,
+                xaxis: { title: 'Risk Level' },
+                yaxis: { title: 'Number of Roles' }
+            };
+            
+            Plotly.newPlot('riskOverviewChart', data, layout);
+        }
+        
+        async function checkSystemHealth() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                if (data.status === 'healthy') {
+                    document.getElementById('system-health').textContent = 'Healthy';
+                    document.getElementById('system-health').style.color = '#27ae60';
+                } else {
+                    document.getElementById('system-health').textContent = 'Issues';
+                    document.getElementById('system-health').style.color = '#e74c3c';
+                }
+            } catch (error) {
+                console.error('Error checking system health:', error);
+                document.getElementById('system-health').textContent = 'Error';
+                document.getElementById('system-health').style.color = '#e74c3c';
+            }
+        }
+        
+        async function analyzeRole() {
+            const roleName = document.getElementById('roleName').value;
+            const permissions = document.getElementById('rolePermissions').value.split('\n').filter(p => p.trim());
+            const users = document.getElementById('roleUsers').value.split('\n').filter(u => u.trim());
+            const resources = document.getElementById('roleResources').value.split('\n').filter(r => r.trim());
+            
+            if (!roleName || permissions.length === 0) {
+                alert('Please provide a role name and at least one permission.');
+                return;
+            }
+            
+            const roleDefinition = {
+                name: roleName,
+                permissions: permissions,
+                users: users,
+                resources: resources,
+                required_permissions: permissions.slice(0, Math.ceil(permissions.length * 0.8)),
+                comparison_roles: [
+                    { name: 'Similar_Role', permissions: permissions.slice(0, Math.ceil(permissions.length * 0.6)) }
+                ],
+                compliance_frameworks: [
+                    { name: 'SOX', compliance_score: 0.8, weight: 1.0 },
+                    { name: 'GDPR', compliance_score: 0.7, weight: 1.0 }
+                ],
+                user_behavior: {
+                    failed_logins: Math.floor(Math.random() * 10),
+                    unusual_access_times: Math.floor(Math.random() * 5),
+                    geographic_anomalies: Math.floor(Math.random() * 3),
+                    device_changes: Math.floor(Math.random() * 8)
+                },
+                temporal_factors: {
+                    off_hours_access: Math.floor(Math.random() * 20),
+                    weekend_access: Math.floor(Math.random() * 15),
+                    holiday_access: Math.floor(Math.random() * 10)
+                },
+                compliance: {
+                    violations: Math.random() < 0.3 ? ['Minor violation'] : []
+                }
+            };
+            
+            // Show loading spinner
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('analysisResults').style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/analyze_role', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ role_definition: roleDefinition })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentAnalysis = result.analysis;
+                    displayAnalysisResults(result.analysis);
+                } else {
+                    throw new Error(result.error || 'Analysis failed');
+                }
+                
+            } catch (error) {
+                console.error('Error analyzing role:', error);
+                alert('Error analyzing role: ' + error.message);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        }
+        
+        function displayAnalysisResults(analysis) {
+            const resultsDiv = document.getElementById('analysisResults');
+            
+            let html = `
+                <h4>Analysis Results</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <i class="fas fa-robot me-2"></i>
+                                LLM Analysis Summary
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <strong>Risk Score:</strong> 
+                                    <span class="risk-badge risk-${getRiskClass(analysis.llm_analysis?.role_evaluation?.overall_assessment?.risk_score || 5)}">
+                                        ${analysis.llm_analysis?.role_evaluation?.overall_assessment?.risk_score || 'N/A'}/10
+                                    </span>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Efficiency Score:</strong> 
+                                    <span class="badge bg-info">${analysis.llm_analysis?.role_evaluation?.overall_assessment?.efficiency_score || 'N/A'}/10</span>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Compliance Score:</strong> 
+                                    <span class="badge bg-success">${analysis.llm_analysis?.role_evaluation?.overall_assessment?.compliance_score || 'N/A'}/10</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <i class="fas fa-calculator me-2"></i>
+                                Mathematical Metrics
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <strong>WSC Score:</strong> 
+                                    <span class="badge bg-primary">${(analysis.mathematical_metrics?.metrics?.wsc?.wsc_score || 0).toFixed(3)}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Coverage Score:</strong> 
+                                    <span class="badge bg-success">${(analysis.mathematical_metrics?.metrics?.coverage?.coverage_score || 0).toFixed(3)}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Risk Score:</strong> 
+                                    <span class="risk-badge risk-${getRiskClass(analysis.mathematical_metrics?.metrics?.risk?.overall_risk_score || 0)}">
+                                        ${(analysis.mathematical_metrics?.metrics?.risk?.overall_risk_score || 0).toFixed(3)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-lightbulb me-2"></i>
+                                Optimization Recommendations
+                            </div>
+                            <div class="card-body">
+                                ${generateRecommendationsHTML(analysis)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            resultsDiv.innerHTML = html;
+            resultsDiv.style.display = 'block';
+        }
+        
+        function generateRecommendationsHTML(analysis) {
+            let html = '';
+            
+            if (analysis.optimization_recommendations?.recommendations?.optimization_strategies) {
+                analysis.optimization_recommendations.recommendations.optimization_strategies.forEach(strategy => {
+                    html += `
+                        <div class="recommendation-item priority-${strategy.priority}">
+                            <h6>${strategy.type.replace('_', ' ').toUpperCase()}</h6>
+                            <p><strong>${strategy.description}</strong></p>
+                            <p><em>Expected Impact:</em> ${strategy.expected_impact}</p>
+                            <p><em>Implementation Effort:</em> ${strategy.implementation_effort}</p>
+                        </div>
+                    `;
+                });
+            }
+            
+            if (html === '') {
+                html = '<p class="text-muted">No specific recommendations available. Role appears to be well-optimized.</p>';
+            }
+            
+            return html;
+        }
+        
+        function getRiskClass(score) {
+            if (score >= 8) return 'critical';
+            if (score >= 6) return 'high';
+            if (score >= 4) return 'medium';
+            return 'low';
+        }
+        
+        function loadSampleRole(type) {
+            const samples = {
+                admin: {
+                    name: 'System Administrator',
+                    permissions: 'admin_system\nmanage_users\nconfigure_network\ninstall_software\nexecute_scripts\nmanage_backups\nview_logs\nmanage_security',
+                    users: 'admin1\nadmin2\nsysadmin',
+                    resources: 'system_config\nuser_database\nnetwork_devices\nsecurity_policies\nbackup_systems'
+                },
+                user: {
+                    name: 'Standard User',
+                    permissions: 'read_documents\nwrite_documents\nview_profile\nupdate_profile',
+                    users: 'user1\nuser2\nuser3\nuser4\nuser5',
+                    resources: 'user_documents\nuser_profile\nshared_folder'
+                },
+                analyst: {
+                    name: 'Data Analyst',
+                    permissions: 'read_reports\nread_data\ncreate_reports\nexport_data\nview_analytics',
+                    users: 'analyst1\nanalyst2\nanalyst3',
+                    resources: 'data_warehouse\nreports_database\nanalytics_tools'
+                }
+            };
+            
+            const sample = samples[type];
+            if (sample) {
+                document.getElementById('roleName').value = sample.name;
+                document.getElementById('rolePermissions').value = sample.permissions;
+                document.getElementById('roleUsers').value = sample.users;
+                document.getElementById('roleResources').value = sample.resources;
+            }
+        }
+        
+        async function generateSyntheticData() {
+            try {
+                const response = await fetch('/api/generate_synthetic_data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        size: 1000,
+                        organization_type: 'enterprise'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(`Successfully generated synthetic dataset with ${result.metadata.size} records for ${result.metadata.organization_type} organization.`);
+                    // Update dashboard metrics
+                    updateDashboardMetrics(result.data);
+                } else {
+                    throw new Error(result.error || 'Failed to generate data');
+                }
+                
+            } catch (error) {
+                console.error('Error generating synthetic data:', error);
+                alert('Error generating synthetic data: ' + error.message);
+            }
+        }
+        
+        async function runBenchmarks() {
+            try {
+                const response = await fetch('/api/benchmark_performance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        size: 10000
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayBenchmarkResults(result.benchmarks);
+                } else {
+                    throw new Error(result.error || 'Benchmarking failed');
+                }
+                
+            } catch (error) {
+                console.error('Error running benchmarks:', error);
+                alert('Error running benchmarks: ' + error.message);
+            }
+        }
+        
+        async function validateMathematicalModels() {
+            try {
+                const response = await fetch('/api/validate_mathematical_models');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayValidationResults(result.validation);
+                } else {
+                    throw new Error(result.error || 'Validation failed');
+                }
+                
+            } catch (error) {
+                console.error('Error validating mathematical models:', error);
+                alert('Error validating mathematical models: ' + error.message);
+            }
+        }
+        
+        function updateDashboardMetrics(data) {
+            const orgStructure = data.organizational_structure;
+            
+            document.getElementById('total-roles').textContent = orgStructure.roles.length;
+            document.getElementById('total-users').textContent = orgStructure.users.length;
+            document.getElementById('total-permissions').textContent = orgStructure.permissions.length;
+        }
+        
+        function displayBenchmarkResults(benchmarks) {
+            // Update benchmark charts
+            updateMathEngineChart(benchmarks.mathematical_engine);
+            updateMiningEngineChart(benchmarks.role_mining_engine);
+        }
+        
+        function displayValidationResults(validation) {
+            const summary = validation.validation_summary;
+            alert(`Mathematical Model Validation Results:\n\n` +
+                  `Total Equations: ${summary.total_equations}\n` +
+                  `Passed: ${summary.passed}\n` +
+                  `Failed: ${summary.failed}\n` +
+                  `Errors: ${summary.errors}\n\n` +
+                  `Overall Status: ${validation.validation_metadata.overall_status}`);
+        }
+        
+        function updateMathEngineChart(benchmarkData) {
+            if (benchmarkData && benchmarkData.benchmark_results) {
+                const sizes = Object.keys(benchmarkData.benchmark_results).map(Number);
+                const times = sizes.map(size => benchmarkData.benchmark_results[size].processing_time_ms);
+                
+                const data = [{
+                    x: sizes,
+                    y: times,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    name: 'Processing Time (ms)',
+                    line: { color: '#3498db' }
+                }];
+                
+                const layout = {
+                    title: 'Mathematical Engine Performance',
+                    xaxis: { title: 'Dataset Size' },
+                    yaxis: { title: 'Processing Time (ms)' },
+                    height: 400
+                };
+                
+                Plotly.newPlot('mathEngineChart', data, layout);
+            }
+        }
+        
+        function updateMiningEngineChart(benchmarkData) {
+            if (benchmarkData && benchmarkData.benchmark_results) {
+                const algorithms = Object.keys(benchmarkData.benchmark_results);
+                const times = algorithms.map(algo => benchmarkData.benchmark_results[algo].processing_time_seconds);
+                
+                const data = [{
+                    x: algorithms,
+                    y: times,
+                    type: 'bar',
+                    name: 'Processing Time (s)',
+                    marker: { color: '#2ecc71' }
+                }];
+                
+                const layout = {
+                    title: 'Role Mining Algorithm Performance',
+                    xaxis: { title: 'Algorithm' },
+                    yaxis: { title: 'Processing Time (seconds)' },
+                    height: 400
+                };
+                
+                Plotly.newPlot('miningEngineChart', data, layout);
+            }
+        }
+    </script>
+</body>
+</html>
